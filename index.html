@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .login-box {
+            background: rgba(30, 30, 50, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+            font-size: 2.5em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input::placeholder {
+            color: #888;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,212,255,0.4);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00d4ff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dark-toggle, .logout-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn {
+            background: rgba(255,0,0,0.2);
+            border: 1px solid rgba(255,0,0,0.5);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,0,0,0.3);
+        }
+
+        /* Upload Area - FIXED */
+        .upload-area {
+            background: rgba(255,255,255,0.05);
+            border: 2px dashed rgba(0,212,255,0.5);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: #00d4ff;
+            background: rgba(0,212,255,0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #00d4ff !important;
+            background: rgba(0,212,255,0.2) !important;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        #fileInput {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .media-item {
+            position: relative;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            aspect-ratio: 1;
+            touch-action: none;
+        }
+
+        .media-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* LONG PRESS DELETE OVERLAY */
+        .delete-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .media-item.long-press .delete-overlay,
+        .media-item:hover .delete-overlay {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .delete-btn {
+            background: rgba(255,255,255,0.95);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: #ff0000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .delete-btn:hover {
+            background: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .press-indicator {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <h1>🔐 DarDar</h1>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="username" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="login-btn">Login →</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard container" id="dashboard">
+        <div class="header">
+            <div class="logo">DarDar</div>
+            <div>
+                <button class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark</button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <h3>Upload Photos & Videos</h3>
+            <p>Click or drag & drop here</p>
+            <input type="file" id="fileInput" accept="image/*,video/*,.mp4,.avi,.mov" multiple>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+    </div>
+
+    <script>
+        // Login credentials
+        const CORRECT_USERNAME = 'dardar';
+        const CORRECT_PASSWORD = 'dar4224dar';
+
+        // Media storage
+        let mediaFiles = JSON.parse(localStorage.getItem('darhub_media')) || [];
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                renderGallery();
+            } else {
+                alert('❌ Wrong username or password!');
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // FIXED UPLOAD - Works 100%
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            e.target.value = ''; // Reset for multiple uploads
+        });
+
+        // Drag & Drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false);
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            handleFiles(e.dataTransfer.files);
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(async (file) => {
+                if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const mediaItem = {
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            type: file.type.startsWith('image/') ? 'image' : 'video',
+                            data: e.target.result,
+                            size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+                            date: new Date().toLocaleString()
+                        };
+                        mediaFiles.unshift(mediaItem);
+                        localStorage.setItem('darhub_media', JSON.stringify(mediaFiles));
+                        renderGallery();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // LONG PRESS DETECTION
+        let pressTimer;
+        const LONG_PRESS_TIME = 500; // 500ms
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const gallery = document.getElementById('gallery');
+            gallery.addEventListener('mousedown', handlePressStart);
+            gallery.addEventListener('touchstart', handlePressStart, { passive: false });
+        });
+
+        function handlePressStart(e) {
+            const item = e.target.closest('.media-item');
+            if (!item) return;
+
+            pressTimer = setTimeout(() => {
+                item.classList.add('long-press');
+            }, LONG_PRESS_TIME);
+
+            e.preventDefault();
+        }
+
+        document.addEventListener('mouseup', handlePressEnd);
+        document.addEventListener('touchend', handlePressEnd);
+
+        function handlePressEnd(e) {
+            if (pressTimer) {
+                clearTimeout(pressTimer);
+                document.querySelectorAll('.media-item.long-press').forEach(item => {
+                    item.classList.remove('long-press');
+                });
+            }
+        }
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+
+            mediaFiles.forEach((item, index) => {
+                const mediaItem = document.createElement('div');
+                mediaItem.className = 'media-item';
+                mediaItem.dataset.index = index;
+                mediaItem.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                if (item.type === 'image') {
+                    mediaItem.innerHTML = `
+                        <img src="${item.data}" alt="${item.name}" loading="lazy">
+                        <div class="delete-overlay">
+                            <button class="delete-btn" onclick="deleteMedia(${index}, event)">🗑️ Delete</button>
+                            <div class="press-indicator">Long press to delete</div>
+                        </div>
+                    `;
+                } else {
+                    mediaItem.innerHTML = `
+                        <video src="${item.data}" preload="metadata">
+                            <source src="${item.data}" type="${item.type}">
+                        </video>
+                        <div class="delete-overlay">
+                            <button class="delete-btn" onclick="deleteMedia(${index}, event)">🗑️ Delete</button>
+                            <div class="press-indicator">Long press to delete</div>
+                        </div>
+                    `;
+                }
+
+                gallery.appendChild(mediaItem);
+            });
+        }
+
+        // Delete media
+        function deleteMedia(index, event) {
+            event.stopPropagation();
+            if (confirm(`Delete "${mediaFiles[index].name}"?`)) {
+                mediaFiles.splice(index, 1);
+                localStorage.setItem('darhub_media', JSON.stringify(mediaFiles));
+                renderGallery();
+            }
+        }
+
+        // Logout
+        function logout() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        // Dark mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('light-mode');
+        }
+    </script>
+</body>
+</html>
